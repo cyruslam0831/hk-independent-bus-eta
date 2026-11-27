@@ -19,9 +19,21 @@ export default defineConfig(({mode}: ConfigEnv) => {
       basicSsl(), 
       VitePWA(getPwaOptions(env))
     ],
+    optimizeDeps: {
+      // Scan the app entry point, not HTML fixtures in local backup folders.
+      entries: ["index.html"],
+    },
     server: {
+      watch: {
+        // Native build outputs can be locked while Rust is compiling.
+        ignored: ["**/src-tauri/**"],
+      },
       https: !mobile,
       host: true,
+      strictPort: true,
+      hmr: mobile && process.env.TAURI_DEV_HOST
+        ? { protocol: "ws", host: process.env.TAURI_DEV_HOST, port: 80 }
+        : undefined,
       port: mobile ? 80 : 443,
       // port: parseInt(env.PORT ?? "9100", 10),
       // strictPort: true,
